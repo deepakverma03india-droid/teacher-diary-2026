@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Diary & Daily Log — GMSSSS Police Line, Ambala City</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; margin: 0; padding: 0; }
+      .print-page {
+        width: 210mm;
+        min-height: 297mm;
+        padding: 10mm;
+        margin: 0 auto;
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+    .print-page {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .day-card {
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- LOGIN GATE -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-6">
+      <div class="text-center mb-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Session 2026-27</p>
+        <h1 class="text-xl font-bold text-slate-900 mt-1">Teacher Diary Login</h1>
+        <p class="text-xs text-slate-500 mt-1">GMSSSS POLICE LINE, AMBALA CITY</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+          <input id="loginUser" type="text" required placeholder="deepak"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <input id="loginPass" type="password" required placeholder="••••••••"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="loginError" class="text-xs text-red-600 hidden">Invalid username or password.</p>
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition">
+          Sign In to Teacher Diary
+        </button>
+      </form>
+      <div class="mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+        Default credentials: <span class="font-mono font-semibold">deepak</span> / <span class="font-mono font-semibold">gmssss2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white no-print shadow">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold tracking-wide">GMSSSS POLICE LINE, AMBALA CITY</h1>
+          <p class="text-xs text-slate-300">
+            Teacher: <span id="headerTeacher" class="font-semibold text-white">DR. DEEPAK PRASAD VERMA</span>
+            &nbsp;|&nbsp; Session: <span id="headerSession" class="font-semibold text-white">2026-27</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">
+            Load Sample Data
+          </button>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-medium">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 pt-4 no-print">
+      <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+        <button data-tab="entryTabSection" onclick="switchTab('entryTabSection')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">
+          1. Daily Entry
+        </button>
+        <button data-tab="recordsTabSection" onclick="switchTab('recordsTabSection')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+          2. Saved Entries (<span id="entryCount">0</span>)
+        </button>
+        <button data-tab="syncTabSection" onclick="switchTab('syncTabSection')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+          3. Drive / Excel Sync
+        </button>
+        <button data-tab="reportTabSection" onclick="switchTab('reportTabSection')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+          4. Print / PDF Report (2 Days/Page)
+        </button>
+      </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-5 space-y-6">
+
+      <!-- TAB 1: DAILY ENTRY -->
+      <section id="entryTabSection" class="tab-panel space-y-5">
+        <!-- Profile / Defaults Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide mb-3">School & Teacher Profile</h2>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">School Name</label>
+              <input id="schoolName" type="text" value="GMSSSS POLICE LINE, AMBALA CITY"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Teacher Name</label>
+              <input id="teacherName" type="text" value="DR. DEEPAK PRASAD VERMA"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Session</label>
+              <input id="sessionName" type="text" value="2026-27"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="saveProfile()"
+                class="w-full bg-slate-800 hover:bg-slate-900 text-white rounded-lg py-2 text-sm font-medium">
+                Save Profile
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Entry Form -->
+        <form id="diaryForm" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 id="formTitle" class="text-base font-bold text-slate-900">Add Diary Entry</h2>
+            <span id="editBadge" class="hidden text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-medium">
+              Editing Mode
+            </span>
+          </div>
+
+          <input type="hidden" id="editId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Date *</label>
+              <input id="entryDate" type="date" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Period *</label>
+              <select id="entryPeriod" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="Full Day">Full Day</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Class *</label>
+              <select id="entryClass" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11" selected>11</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Section *</label>
+              <select id="entrySection" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Subject *</label>
+              <input id="entrySubject" type="text" required value="English Core"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Topic Taught</label>
+              <textarea id="entryTopic" rows="2" placeholder="Chapter, grammar concept, or activity..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Home Work</label>
+              <textarea id="entryHomework" rows="2" placeholder="Assigned questions, reading, worksheet..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            </div>
+          </div>
+
+          <!-- On-Duty Provision -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
+                <input id="onDutyToggle" type="checkbox" onchange="toggleDutyOptions()" class="rounded border-slate-300" />
+                Mark Working Day as On Duty
+              </label>
+              <div id="dutyModeGroup" class="hidden flex flex-wrap items-center gap-4 text-sm">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="dutyMode" value="periods" checked onchange="toggleDutyPeriodsInput()" />
+                  Specific Period(s)
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="dutyMode" value="fullday" onchange="toggleDutyPeriodsInput()" />
+                  Whole Day Duty
+                </label>
+              </div>
+            </div>
+            <div id="dutyDetailsRow" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div id="dutyPeriodsWrap">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Duty Period(s) (e.g. 2, 3, 4)</label>
+                <input id="dutyPeriods" type="text" placeholder="e.g. 2, 3"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Duty Reason / Order Ref.</label>
+                <input id="dutyReason" type="text" placeholder="e.g. BLO Duty / CBSE Evaluation / DIET Workshop"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
+              Save Diary Entry
+            </button>
+            <button type="button" onclick="resetForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-lg text-sm font-medium">
+              Clear / Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: SAVED ENTRIES -->
+      <section id="recordsTabSection" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Filter Date</label>
+            <input id="filterDate" type="date" onchange="renderEntriesTable()"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Class</label>
+            <select id="filterClass" onchange="renderEntriesTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+              <option value="">All</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Section</label>
+            <select id="filterSection" onchange="renderEntriesTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+              <option value="">All</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <button onclick="clearTableFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">
+            Reset
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+              <tr>
+                <th class="px-3 py-2.5">Date</th>
+                <th class="px-3 py-2.5">Period</th>
+                <th class="px-3 py-2.5">Class</th>
+                <th class="px-3 py-2.5">Sec</th>
+                <th class="px-3 py-2.5">Subject</th>
+                <th class="px-3 py-2.5">Topic Taught</th>
+                <th class="px-3 py-2.5">Home Work</th>
+                <th class="px-3 py-2.5">Duty Status</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="entriesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: DRIVE / EXCEL SYNC -->
+      <section id="syncTabSection" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">Excel (.xlsx) Export & Import</h2>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              Download Excel (.xlsx)
+            </button>
+            <label class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer">
+              Import Excel (.xlsx)
+              <input type="file" accept=".xlsx,.xls" onchange="importExcel(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-slate-900">Direct Google Sheets Sync (Optional)</h2>
+          <p class="text-xs text-slate-500">
+            Paste your deployed Google Apps Script Web App URL (<code>/exec</code>) to push entries straight to Google Drive.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 min-w-[260px] rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <button onclick="saveGasUrl()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              Save URL
+            </button>
+            <button onclick="syncToGoogleSheets()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              Sync All Entries
+            </button>
+          </div>
+          <p id="syncStatus" class="text-xs text-slate-600"></p>
+        </div>
+      </section>
+
+      <!-- TAB 4: PRINT / PDF REPORT (2 DAYS/PAGE) -->
+      <section id="reportTabSection" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm no-print flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Range Mode</label>
+              <select id="reportMode" onchange="toggleReportRangeInputs(); renderPrintReport();"
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="all">All Saved Days</option>
+                <option value="single">Single Day</option>
+                <option value="range">From – To Range</option>
+              </select>
+            </div>
+            <div id="singleDayWrap" class="hidden">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Select Date</label>
+              <input id="reportSingleDate" type="date" onchange="renderPrintReport()"
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div id="fromDateWrap" class="hidden">
+              <label class="block text-xs font-medium text-slate-600 mb-1">From Date</label>
+              <input id="reportFromDate" type="date" onchange="renderPrintReport()"
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div id="toDateWrap" class="hidden">
+              <label class="block text-xs font-medium text-slate-600 mb-1">To Date</label>
+              <input id="reportToDate" type="date" onchange="renderPrintReport()"
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              Print Report
+            </button>
+            <button onclick="downloadReportPDF()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              Download PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="reportContainer"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const LOGIN_USER = 'deepak';
+    const LOGIN_PASS = 'gmssss2026';
+    const STORAGE_KEY = 'gmssss_teacher_diary_entries_v1';
+    const PROFILE_KEY = 'gmssss_teacher_diary_profile_v1';
+    const GAS_KEY = 'gmssss_teacher_diary_gas_url';
+    const AUTH_KEY = 'gmssss_teacher_diary_auth';
+
+    let entries = [];
+
+    function normalizeSection(val) {
+      const s = String(val ?? '').trim().toUpperCase();
+      return ['A', 'B', 'C', 'D', 'E'].includes(s) ? s : 'A';
+    }
+
+    function getEntrySection(entry) {
+      return normalizeSection(entry?.section ?? entry?.sec ?? 'A');
+    }
+
+    function loadState() {
+      if (sessionStorage.getItem(AUTH_KEY) === '1') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+      }
+      const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+      if (savedProfile.school) document.getElementById('schoolName').value = savedProfile.school;
+      if (savedProfile.teacher) document.getElementById('teacherName').value = savedProfile.teacher;
+      if (savedProfile.session) document.getElementById('sessionName').value = savedProfile.session;
+      updateHeaderProfile();
+
+      const savedGas = localStorage.getItem(GAS_KEY) || '';
+      document.getElementById('gasUrl').value = savedGas;
+
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      entries = Array.isArray(raw) ? raw.map(e => ({ ...e, section: getEntrySection(e) })) : [];
+
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('entryDate').value = today;
+      document.getElementById('reportSingleDate').value = today;
+      document.getElementById('reportFromDate').value = today;
+      document.getElementById('reportToDate').value = today;
+
+      renderEntriesTable();
+      renderPrintReport();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value;
+      if (u === LOGIN_USER && p === LOGIN_PASS) {
+        sessionStorage.setItem(AUTH_KEY, '1');
+        document.getElementById('loginError').classList.add('hidden');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function saveProfile() {
+      const profile = {
+        school: document.getElementById('schoolName').value.trim() || 'GMSSSS POLICE LINE, AMBALA CITY',
+        teacher: document.getElementById('teacherName').value.trim() || 'DR. DEEPAK PRASAD VERMA',
+        session: document.getElementById('sessionName').value.trim() || '2026-27'
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      updateHeaderProfile();
+      renderPrintReport();
+      alert('Profile saved.');
+    }
+
+    function updateHeaderProfile() {
+      document.getElementById('headerTeacher').textContent = document.getElementById('teacherName').value;
+      document.getElementById('headerSession').textContent = document.getElementById('sessionName').value;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white'
+          : 'tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100';
+      });
+      if (tabId === 'recordsTabSection') renderEntriesTable();
+      if (tabId === 'reportTabSection') renderPrintReport();
+    }
+
+    function toggleDutyOptions() {
+      const checked = document.getElementById('onDutyToggle').checked;
+      document.getElementById('dutyModeGroup').classList.toggle('hidden', !checked);
+      document.getElementById('dutyDetailsRow').classList.toggle('hidden', !checked);
+      toggleDutyPeriodsInput();
+    }
+
+    function toggleDutyPeriodsInput() {
+      const mode = document.querySelector('input[name="dutyMode"]:checked')?.value || 'periods';
+      document.getElementById('dutyPeriodsWrap').classList.toggle('hidden', mode === 'fullday');
+    }
+
+    document.getElementById('diaryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const selectedSection = normalizeSection(document.getElementById('entrySection').value);
+      const isOnDuty = document.getElementById('onDutyToggle').checked;
+      const dutyMode = document.querySelector('input[name="dutyMode"]:checked')?.value || 'periods';
+      const dutyPeriods = document.getElementById('dutyPeriods').value.trim();
+      const dutyReason = document.getElementById('dutyReason').value.trim();
+
+      const record = {
+        id: editId || String(Date.now()),
+        school: document.getElementById('schoolName').value.trim(),
+        teacher: document.getElementById('teacherName').value.trim(),
+        session: document.getElementById('sessionName').value.trim(),
+        date: document.getElementById('entryDate').value,
+        period: document.getElementById('entryPeriod').value,
+        className: document.getElementById('entryClass').value,
+        section: selectedSection,
+        subject: document.getElementById('entrySubject').value.trim(),
+        topic: document.getElementById('entryTopic').value.trim(),
+        homework: document.getElementById('entryHomework').value.trim(),
+        onDuty: isOnDuty,
+        dutyMode: isOnDuty ? dutyMode : '',
+        dutyPeriods: isOnDuty && dutyMode === 'periods' ? dutyPeriods : '',
+        dutyReason: isOnDuty ? dutyReason : ''
+      };
+
+      if (editId) {
+        entries = entries.map(item => item.id === editId ? record : item);
+      } else {
+        entries.push(record);
+      }
+
+      persistEntries();
+      resetForm();
+      renderEntriesTable();
+      renderPrintReport();
+      alert('Diary entry saved (Section ' + selectedSection + ').');
+    });
+
+    function editEntry(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      switchTab('entryTabSection');
+      document.getElementById('editId').value = item.id;
+      document.getElementById('formTitle').textContent = 'Edit Diary Entry';
+      document.getElementById('editBadge').classList.remove('hidden');
+
+      document.getElementById('entryDate').value = item.date;
+      document.getElementById('entryPeriod').value = item.period;
+      document.getElementById('entryClass').value = item.className;
+      document.getElementById('entrySection').value = getEntrySection(item);
+      document.getElementById('entrySubject').value = item.subject;
+      document.getElementById('entryTopic').value = item.topic || '';
+      document.getElementById('entryHomework').value = item.homework || '';
+
+      document.getElementById('onDutyToggle').checked = !!item.onDuty;
+      toggleDutyOptions();
+      if (item.onDuty) {
+        const radio = document.querySelector(`input[name="dutyMode"][value="${item.dutyMode || 'periods'}"]`);
+        if (radio) radio.checked = true;
+        toggleDutyPeriodsInput();
+        document.getElementById('dutyPeriods').value = item.dutyPeriods || '';
+        document.getElementById('dutyReason').value = item.dutyReason || '';
+      }
+    }
+
+    function deleteEntry(id) {
+      if (!confirm('Delete this entry?')) return;
+      entries = entries.filter(e => e.id !== id);
+      persistEntries();
+      renderEntriesTable();
+      renderPrintReport();
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = 'Add Diary Entry';
+      document.getElementById('editBadge').classList.add('hidden');
+      document.getElementById('entryTopic').value = '';
+      document.getElementById('entryHomework').value = '';
+      document.getElementById('onDutyToggle').checked = false;
+      document.getElementById('dutyPeriods').value = '';
+      document.getElementById('dutyReason').value = '';
+      toggleDutyOptions();
+    }
+
+    function persistEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      document.getElementById('entryCount').textContent = entries.length;
+    }
+
+    function formatDutyText(item) {
+      if (!item.onDuty) return 'Regular Class';
+      if (item.dutyMode === 'fullday') {
+        return `On Duty (Whole Day)${item.dutyReason ? ' — ' + item.dutyReason : ''}`;
+      }
+      return `On Duty (Period${item.dutyPeriods ? ': ' + item.dutyPeriods : ''})${item.dutyReason ? ' — ' + item.dutyReason : ''}`;
+    }
+
+    function renderEntriesTable() {
+      persistEntries();
+      const fDate = document.getElementById('filterDate').value;
+      const fClass = document.getElementById('filterClass').value;
+      const fSec = document.getElementById('filterSection').value;
+
+      const filtered = entries
+        .filter(e => (!fDate || e.date === fDate) && (!fClass || e.className === fClass) && (!fSec || getEntrySection(e) === fSec))
+        .sort((a, b) => b.date.localeCompare(a.date) || String(a.period).localeCompare(String(b.period)));
+
+      const tbody = document.getElementById('entriesTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">No entries match the filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 whitespace-nowrap">${item.date}</td>
+          <td class="px-3 py-2">${item.period}</td>
+          <td class="px-3 py-2">${item.className}</td>
+          <td class="px-3 py-2 font-semibold">${getEntrySection(item)}</td>
+          <td class="px-3 py-2">${item.subject}</td>
+          <td class="px-3 py-2 max-w-xs truncate">${item.topic || '-'}</td>
+          <td class="px-3 py-2 max-w-xs truncate">${item.homework || '-'}</td>
+          <td class="px-3 py-2 text-xs">${formatDutyText(item)}</td>
+          <td class="px-3 py-2 text-right whitespace-nowrap">
+            <button onclick="editEntry('${item.id}')" class="text-indigo-600 hover:underline mr-2">Edit</button>
+            <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function clearTableFilters() {
+      document.getElementById('filterDate').value = '';
+      document.getElementById('filterClass').value = '';
+      document.getElementById('filterSection').value = '';
+      renderEntriesTable();
+    }
+
+    function loadSampleData() {
+      const sample = [
+        { id: '101', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-16', period: '1', className: '11', section: 'C', subject: 'English Core', topic: 'The Adventure — Reading & Summary', homework: 'Answer Q1–Q4', onDuty: false },
+        { id: '102', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-17', period: '2', className: '12', section: 'A', subject: 'English Core', topic: 'Indigo — Extract Analysis', homework: 'Draft short note (50 words)', onDuty: true, dutyMode: 'periods', dutyPeriods: '5, 6', dutyReason: 'Board Practical Duty' },
+        { id: '103', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-18', period: 'Full Day', className: '11', section: 'C', subject: 'English Core', topic: '—', homework: '—', onDuty: true, dutyMode: 'fullday', dutyReason: 'DIET Panchkula Meeting' }
+      ];
+      const existingIds = new Set(entries.map(e => e.id));
+      sample.forEach(s => { if (!existingIds.has(s.id)) entries.push(s); });
+      persistEntries();
+      renderEntriesTable();
+      renderPrintReport();
+      alert('Sample entries loaded.');
+    }
+
+    function exportExcel() {
+      const rows = entries.map(e => ({
+        Date: e.date,
+        Teacher: e.teacher,
+        Session: e.session,
+        Period: e.period,
+        Class: e.className,
+        Section: getEntrySection(e),
+        Subject: e.subject,
+        'Topic Taught': e.topic || '',
+        'Home Work': e.homework || '',
+        'Duty Status / Notes': formatDutyText(e)
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'TeacherDiary');
+      XLSX.writeFile(wb, 'Teacher_Diary_2026-27.xlsx');
+    }
+
+    function importExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws);
+        rows.forEach((r, idx) => {
+          entries.push({
+            id: String(Date.now() + idx),
+            school: document.getElementById('schoolName').value.trim(),
+            teacher: r.Teacher || document.getElementById('teacherName').value.trim(),
+            session: r.Session || document.getElementById('sessionName').value.trim(),
+            date: String(r.Date || '').slice(0, 10),
+            period: String(r.Period || '1'),
+            className: String(r.Class || '11'),
+            section: normalizeSection(r.Section),
+            subject: String(r.Subject || 'English Core'),
+            topic: String(r['Topic Taught'] || ''),
+            homework: String(r['Home Work'] || ''),
+            onDuty: String(r['Duty Status / Notes'] || '').toLowerCase().includes('on duty'),
+            dutyMode: String(r['Duty Status / Notes'] || '').toLowerCase().includes('whole day') ? 'fullday' : 'periods',
+            dutyReason: String(r['Duty Status / Notes'] || '')
+          });
+        });
+        persistEntries();
+        renderEntriesTable();
+        renderPrintReport();
+        alert(`Imported ${rows.length} rows.`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrl').value.trim();
+      localStorage.setItem(GAS_KEY, url);
+      document.getElementById('syncStatus').textContent = 'Web App URL saved.';
+    }
+
+    async function syncToGoogleSheets() {
+      const url = document.getElementById('gasUrl').value.trim();
+      if (!url) return alert('Please enter your Google Apps Script Web App URL first.');
+      const status = document.getElementById('syncStatus');
+      status.textContent = 'Syncing...';
+      try {
+        const payload = {
+          entries: entries.map(e => ({
+            date: e.date,
+            teacher: e.teacher,
+            session: e.session,
+            period: e.period,
+            class: e.className,
+            section: getEntrySection(e),
+            subject: e.subject,
+            topic: e.topic,
+            homework: e.homework,
+            duty: formatDutyText(e)
+          }))
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        status.textContent = `Sent ${entries.length} entries to Google Sheets.`;
+      } catch (err) {
+        status.textContent = 'Sync failed: ' + err.message;
+      }
+    }
+
+    function toggleReportRangeInputs() {
+      const mode = document.getElementById('reportMode').value;
+      document.getElementById('singleDayWrap').classList.toggle('hidden', mode !== 'single');
+      document.getElementById('fromDateWrap').classList.toggle('hidden', mode !== 'range');
+      document.getElementById('toDateWrap').classList.toggle('hidden', mode !== 'range');
+    }
+
+    function getFilteredEntriesForReport() {
+      const mode = document.getElementById('reportMode').value;
+      const single = document.getElementById('reportSingleDate').value;
+      const from = document.getElementById('reportFromDate').value;
+      const to = document.getElementById('reportToDate').value;
+
+      return entries.filter(e => {
+        if (mode === 'single') return !single || e.date === single;
+        if (mode === 'range') {
+          if (from && e.date < from) return false;
+          if (to && e.date > to) return false;
+          return true;
+        }
+        return true;
+      });
+    }
+
+    function renderPrintReport() {
+      const container = document.getElementById('reportContainer');
+      const filtered = getFilteredEntriesForReport();
+      const grouped = {};
+      filtered.forEach(item => {
+        if (!grouped[item.date]) grouped[item.date] = [];
+        grouped[item.date].push(item);
+      });
+
+      const dates = Object.keys(grouped).sort();
+      if (!dates.length) {
+        container.innerHTML = '<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400">No entries found for the selected report range.</div>';
+        return;
+      }
+
+      const school = document.getElementById('schoolName').value;
+      const teacher = document.getElementById('teacherName').value;
+      const session = document.getElementById('sessionName').value;
+
+      const pages = [];
+      for (let i = 0; i < dates.length; i += 2) {
+        const pair = dates.slice(i, i + 2);
+        const cardsHtml = pair.map(d => {
+          const rowsHtml = grouped[d]
+            .sort((a, b) => String(a.period).localeCompare(String(b.period)))
+            .map(item => `
+              <tr>
+                <td class="border border-slate-400 px-2 py-1">${item.period}</td>
+                <td class="border border-slate-400 px-2 py-1">${item.className}-${getEntrySection(item)}</td>
+                <td class="border border-slate-400 px-2 py-1">${item.subject}</td>
+                <td class="border border-slate-400 px-2 py-1">${item.topic || '-'}</td>
+                <td class="border border-slate-400 px-2 py-1">${item.homework || '-'}</td>
+                <td class="border border-slate-400 px-2 py-1">${formatDutyText(item)}</td>
+              </tr>
+            `).join('');
+
+          return `
+            <div class="day-card">
+              <div class="flex justify-between items-center border-b border-slate-300 pb-1 mb-2 text-xs font-bold">
+                <span>Date: ${d}</span>
+                <span>Entries: ${grouped[d].length}</span>
+              </div>
+              <table class="w-full border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100">
+                    <th class="border border-slate-400 px-2 py-1 text-left">Period</th>
+                    <th class="border border-slate-400 px-2 py-1 text-left">Class-Sec</th>
+                    <th class="border border-slate-400 px-2 py-1 text-left">Subject</th>
+                    <th class="border border-slate-400 px-2 py-1 text-left">Topic Taught</th>
+                    <th class="border border-slate-400 px-2 py-1 text-left">Home Work</th>
+                    <th class="border border-slate-400 px-2 py-1 text-left">Duty Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }).join('');
+
+        pages.push(`
+          <div class="print-page">
+            <div class="text-center border-b-2 border-slate-800 pb-2 mb-3">
+              <h3 class="text-base font-bold uppercase">${school}</h3>
+              <p class="text-xs">Teacher: <strong>${teacher}</strong> &nbsp;|&nbsp; Session: <strong>${session}</strong> &nbsp;|&nbsp; Page ${pages.length + 1} of ${Math.ceil(dates.length / 2)}</p>
+            </div>
+            ${cardsHtml}
+          </div>
+        `);
+      }
+
+      container.innerHTML = pages.join('');
+    }
+
+    function downloadReportPDF() {
+      const el = document.getElementById('reportContainer');
+      if (!el.innerText.trim()) return alert('No report data to download.');
+      html2pdf().set({
+        margin: 6,
+        filename: 'Teacher_Diary_Report_2Days_Per_Page.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(el).save();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
