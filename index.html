@@ -74,7 +74,6 @@
 
   <!-- MAIN APP -->
   <div id="appScreen" class="hidden">
-    <!-- Top Header -->
     <header class="bg-slate-900 text-white no-print shadow">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -95,7 +94,6 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
     <nav class="max-w-6xl mx-auto px-4 pt-4 no-print">
       <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
         <button data-tab="entryTabSection" onclick="switchTab('entryTabSection')"
@@ -121,7 +119,6 @@
 
       <!-- TAB 1: DAILY ENTRY -->
       <section id="entryTabSection" class="tab-panel space-y-5">
-        <!-- Profile / Defaults Card -->
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
           <h2 class="text-sm font-semibold text-slate-800 uppercase tracking-wide mb-3">School & Teacher Profile</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -149,12 +146,11 @@
           </div>
         </div>
 
-        <!-- Entry Form -->
         <form id="diaryForm" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <h2 id="formTitle" class="text-base font-bold text-slate-900">Add Diary Entry</h2>
             <span id="editBadge" class="hidden text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-medium">
-              Editing Mode
+              Editing Mode (Updates Same Row)
             </span>
           </div>
 
@@ -219,14 +215,22 @@
             </div>
           </div>
 
-          <!-- On-Duty Provision -->
+          <!-- Duty / Casual Leave Provision -->
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-            <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-wrap items-center gap-6">
               <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
-                <input id="onDutyToggle" type="checkbox" onchange="toggleDutyOptions()" class="rounded border-slate-300" />
-                Mark Working Day as On Duty
+                <input id="onDutyToggle" type="checkbox" onchange="handleStatusToggle('duty')" class="rounded border-slate-300" />
+                On Duty
               </label>
-              <div id="dutyModeGroup" class="hidden flex flex-wrap items-center gap-4 text-sm">
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
+                <input id="casualLeaveToggle" type="checkbox" onchange="handleStatusToggle('cl')" class="rounded border-slate-300" />
+                Casual Leave (CL)
+              </label>
+            </div>
+
+            <!-- On Duty Options -->
+            <div id="dutyOptionsWrap" class="hidden space-y-3 pt-2 border-t border-slate-200">
+              <div class="flex flex-wrap items-center gap-4 text-sm">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
                   <input type="radio" name="dutyMode" value="periods" checked onchange="toggleDutyPeriodsInput()" />
                   Specific Period(s)
@@ -236,24 +240,43 @@
                   Whole Day Duty
                 </label>
               </div>
-            </div>
-            <div id="dutyDetailsRow" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div id="dutyPeriodsWrap">
-                <label class="block text-xs font-medium text-slate-600 mb-1">Duty Period(s) (e.g. 2, 3, 4)</label>
-                <input id="dutyPeriods" type="text" placeholder="e.g. 2, 3"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div id="dutyPeriodsWrap">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Duty Period(s) (e.g. 2, 3, 4)</label>
+                  <input id="dutyPeriods" type="text" placeholder="e.g. 2, 3"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Duty Reason / Order Ref.</label>
+                  <input id="dutyReason" type="text" placeholder="e.g. BLO Duty / CBSE Evaluation / DIET Workshop"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Duty Reason / Order Ref.</label>
-                <input id="dutyReason" type="text" placeholder="e.g. BLO Duty / CBSE Evaluation / DIET Workshop"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+            </div>
+
+            <!-- Casual Leave Options -->
+            <div id="clOptionsWrap" class="hidden space-y-3 pt-2 border-t border-slate-200">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Casual Leave Duration</label>
+                  <select id="clDuration" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="one_third">One-Third (1/3 Day)</option>
+                    <option value="half_day">Half Day</option>
+                    <option value="full_day">Full Day</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">CL Reason / Remarks</label>
+                  <input id="clReason" type="text" placeholder="e.g. Personal / Family work"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+                </div>
               </div>
             </div>
           </div>
 
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
-              Save Diary Entry
+              Save / Commit Entry
             </button>
             <button type="button" onclick="resetForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-lg text-sm font-medium">
               Clear / Cancel Edit
@@ -307,7 +330,7 @@
                 <th class="px-3 py-2.5">Subject</th>
                 <th class="px-3 py-2.5">Topic Taught</th>
                 <th class="px-3 py-2.5">Home Work</th>
-                <th class="px-3 py-2.5">Duty Status</th>
+                <th class="px-3 py-2.5">Duty / Leave Status</th>
                 <th class="px-3 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
@@ -332,9 +355,9 @@
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Direct Google Sheets Sync (Optional)</h2>
+          <h2 class="text-base font-bold text-slate-900">Direct Google Sheets Sync (Auto-Header, Upsert & Delete)</h2>
           <p class="text-xs text-slate-500">
-            Paste your deployed Google Apps Script Web App URL (<code>/exec</code>) to push entries straight to Google Drive.
+            No need to add headers manually. Edits update the exact existing row in Google Sheets, and deletes remove that row from Google Sheets.
           </p>
           <div class="flex flex-wrap gap-2">
             <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
@@ -342,8 +365,8 @@
             <button onclick="saveGasUrl()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium">
               Save URL
             </button>
-            <button onclick="syncToGoogleSheets()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-              Sync All Entries
+            <button onclick="syncAllToGoogleSheets()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+              Mirror Sync All
             </button>
           </div>
           <p id="syncStatus" class="text-xs text-slate-600"></p>
@@ -429,7 +452,11 @@
       document.getElementById('gasUrl').value = savedGas;
 
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      entries = Array.isArray(raw) ? raw.map(e => ({ ...e, section: getEntrySection(e) })) : [];
+      entries = Array.isArray(raw) ? raw.map((e, i) => ({
+        ...e,
+        id: String(e.id || `entry_${Date.now()}_${i}`),
+        section: getEntrySection(e)
+      })) : [];
 
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('entryDate').value = today;
@@ -491,10 +518,14 @@
       if (tabId === 'reportTabSection') renderPrintReport();
     }
 
-    function toggleDutyOptions() {
-      const checked = document.getElementById('onDutyToggle').checked;
-      document.getElementById('dutyModeGroup').classList.toggle('hidden', !checked);
-      document.getElementById('dutyDetailsRow').classList.toggle('hidden', !checked);
+    function handleStatusToggle(source) {
+      const dutyEl = document.getElementById('onDutyToggle');
+      const clEl = document.getElementById('casualLeaveToggle');
+      if (source === 'duty' && dutyEl.checked) clEl.checked = false;
+      if (source === 'cl' && clEl.checked) dutyEl.checked = false;
+
+      document.getElementById('dutyOptionsWrap').classList.toggle('hidden', !dutyEl.checked);
+      document.getElementById('clOptionsWrap').classList.toggle('hidden', !clEl.checked);
       toggleDutyPeriodsInput();
     }
 
@@ -503,14 +534,78 @@
       document.getElementById('dutyPeriodsWrap').classList.toggle('hidden', mode === 'fullday');
     }
 
-    document.getElementById('diaryForm').addEventListener('submit', (e) => {
+    function formatClLabel(duration) {
+      if (duration === 'one_third') return 'One-Third (1/3 Day)';
+      if (duration === 'half_day') return 'Half Day';
+      if (duration === 'full_day') return 'Full Day';
+      return duration || 'Full Day';
+    }
+
+    function formatStatusText(item) {
+      if (item.onDuty) {
+        const base = item.dutyMode === 'fullday'
+          ? 'On Duty (Whole Day)'
+          : `On Duty (Period${item.dutyPeriods ? ': ' + item.dutyPeriods : ''})`;
+        return `${base}${item.dutyReason ? ' — ' + item.dutyReason : ''}`;
+      }
+      if (item.casualLeave) {
+        const label = formatClLabel(item.clDuration);
+        return `Casual Leave (${label})${item.clReason ? ' — ' + item.clReason : ''}`;
+      }
+      return 'Regular Class';
+    }
+
+    function isFullDayDutyOrLeave(item) {
+      return (item.onDuty && item.dutyMode === 'fullday') ||
+             (item.casualLeave && item.clDuration === 'full_day');
+    }
+
+    function toSheetEntry(e) {
+      return {
+        id: e.id,
+        date: e.date,
+        teacher: e.teacher,
+        session: e.session,
+        period: isFullDayDutyOrLeave(e) ? 'Full Day' : e.period,
+        class: isFullDayDutyOrLeave(e) ? '-' : e.className,
+        section: isFullDayDutyOrLeave(e) ? '-' : getEntrySection(e),
+        subject: isFullDayDutyOrLeave(e) ? '-' : e.subject,
+        topic: isFullDayDutyOrLeave(e) ? '-' : (e.topic || ''),
+        homework: isFullDayDutyOrLeave(e) ? '-' : (e.homework || ''),
+        duty: formatStatusText(e)
+      };
+    }
+
+    async function postToGas(payload) {
+      const url = (document.getElementById('gasUrl').value || localStorage.getItem(GAS_KEY) || '').trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        console.error('GAS sync error:', err);
+        return false;
+      }
+    }
+
+    document.getElementById('diaryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('editId').value;
       const selectedSection = normalizeSection(document.getElementById('entrySection').value);
       const isOnDuty = document.getElementById('onDutyToggle').checked;
+      const isCasualLeave = document.getElementById('casualLeaveToggle').checked;
+
       const dutyMode = document.querySelector('input[name="dutyMode"]:checked')?.value || 'periods';
       const dutyPeriods = document.getElementById('dutyPeriods').value.trim();
       const dutyReason = document.getElementById('dutyReason').value.trim();
+
+      const clDuration = document.getElementById('clDuration').value;
+      const clReason = document.getElementById('clReason').value.trim();
 
       const record = {
         id: editId || String(Date.now()),
@@ -527,7 +622,10 @@
         onDuty: isOnDuty,
         dutyMode: isOnDuty ? dutyMode : '',
         dutyPeriods: isOnDuty && dutyMode === 'periods' ? dutyPeriods : '',
-        dutyReason: isOnDuty ? dutyReason : ''
+        dutyReason: isOnDuty ? dutyReason : '',
+        casualLeave: isCasualLeave,
+        clDuration: isCasualLeave ? clDuration : '',
+        clReason: isCasualLeave ? clReason : ''
       };
 
       if (editId) {
@@ -537,10 +635,14 @@
       }
 
       persistEntries();
+      const synced = await postToGas({ action: 'upsert', entry: toSheetEntry(record) });
       resetForm();
       renderEntriesTable();
       renderPrintReport();
-      alert('Diary entry saved (Section ' + selectedSection + ').');
+      document.getElementById('syncStatus').textContent = synced
+        ? `Committed entry ${record.id} (updated same row in Google Sheet).`
+        : 'Saved locally (add Google Apps Script URL in Tab 3 to sync Drive).';
+      alert(editId ? 'Entry updated in portal & synced to same row.' : 'Diary entry saved.');
     });
 
     function editEntry(id) {
@@ -560,7 +662,9 @@
       document.getElementById('entryHomework').value = item.homework || '';
 
       document.getElementById('onDutyToggle').checked = !!item.onDuty;
-      toggleDutyOptions();
+      document.getElementById('casualLeaveToggle').checked = !!item.casualLeave;
+      handleStatusToggle(item.casualLeave ? 'cl' : 'duty');
+
       if (item.onDuty) {
         const radio = document.querySelector(`input[name="dutyMode"][value="${item.dutyMode || 'periods'}"]`);
         if (radio) radio.checked = true;
@@ -568,14 +672,22 @@
         document.getElementById('dutyPeriods').value = item.dutyPeriods || '';
         document.getElementById('dutyReason').value = item.dutyReason || '';
       }
+      if (item.casualLeave) {
+        document.getElementById('clDuration').value = item.clDuration || 'full_day';
+        document.getElementById('clReason').value = item.clReason || '';
+      }
     }
 
-    function deleteEntry(id) {
-      if (!confirm('Delete this entry?')) return;
+    async function deleteEntry(id) {
+      if (!confirm('Delete this entry from portal and Google Sheet?')) return;
       entries = entries.filter(e => e.id !== id);
       persistEntries();
+      const synced = await postToGas({ action: 'delete', id });
       renderEntriesTable();
       renderPrintReport();
+      document.getElementById('syncStatus').textContent = synced
+        ? `Deleted entry ${id} from portal and Google Sheet.`
+        : 'Deleted locally (add Google Apps Script URL in Tab 3 to sync deletions).';
     }
 
     function resetForm() {
@@ -585,22 +697,18 @@
       document.getElementById('entryTopic').value = '';
       document.getElementById('entryHomework').value = '';
       document.getElementById('onDutyToggle').checked = false;
+      document.getElementById('casualLeaveToggle').checked = false;
       document.getElementById('dutyPeriods').value = '';
       document.getElementById('dutyReason').value = '';
-      toggleDutyOptions();
+      document.getElementById('clDuration').value = 'one_third';
+      document.getElementById('clReason').value = '';
+      document.getElementById('dutyOptionsWrap').classList.add('hidden');
+      document.getElementById('clOptionsWrap').classList.add('hidden');
     }
 
     function persistEntries() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
       document.getElementById('entryCount').textContent = entries.length;
-    }
-
-    function formatDutyText(item) {
-      if (!item.onDuty) return 'Regular Class';
-      if (item.dutyMode === 'fullday') {
-        return `On Duty (Whole Day)${item.dutyReason ? ' — ' + item.dutyReason : ''}`;
-      }
-      return `On Duty (Period${item.dutyPeriods ? ': ' + item.dutyPeriods : ''})${item.dutyReason ? ' — ' + item.dutyReason : ''}`;
     }
 
     function renderEntriesTable() {
@@ -622,13 +730,13 @@
       tbody.innerHTML = filtered.map(item => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2 whitespace-nowrap">${item.date}</td>
-          <td class="px-3 py-2">${item.period}</td>
-          <td class="px-3 py-2">${item.className}</td>
-          <td class="px-3 py-2 font-semibold">${getEntrySection(item)}</td>
-          <td class="px-3 py-2">${item.subject}</td>
-          <td class="px-3 py-2 max-w-xs truncate">${item.topic || '-'}</td>
-          <td class="px-3 py-2 max-w-xs truncate">${item.homework || '-'}</td>
-          <td class="px-3 py-2 text-xs">${formatDutyText(item)}</td>
+          <td class="px-3 py-2">${isFullDayDutyOrLeave(item) ? 'Full Day' : item.period}</td>
+          <td class="px-3 py-2">${isFullDayDutyOrLeave(item) ? '-' : item.className}</td>
+          <td class="px-3 py-2 font-semibold">${isFullDayDutyOrLeave(item) ? '-' : getEntrySection(item)}</td>
+          <td class="px-3 py-2">${isFullDayDutyOrLeave(item) ? '-' : item.subject}</td>
+          <td class="px-3 py-2 max-w-xs truncate">${isFullDayDutyOrLeave(item) ? '-' : (item.topic || '-')}</td>
+          <td class="px-3 py-2 max-w-xs truncate">${isFullDayDutyOrLeave(item) ? '-' : (item.homework || '-')}</td>
+          <td class="px-3 py-2 text-xs font-medium">${formatStatusText(item)}</td>
           <td class="px-3 py-2 text-right whitespace-nowrap">
             <button onclick="editEntry('${item.id}')" class="text-indigo-600 hover:underline mr-2">Edit</button>
             <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:underline">Delete</button>
@@ -646,9 +754,9 @@
 
     function loadSampleData() {
       const sample = [
-        { id: '101', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-16', period: '1', className: '11', section: 'C', subject: 'English Core', topic: 'The Adventure — Reading & Summary', homework: 'Answer Q1–Q4', onDuty: false },
-        { id: '102', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-17', period: '2', className: '12', section: 'A', subject: 'English Core', topic: 'Indigo — Extract Analysis', homework: 'Draft short note (50 words)', onDuty: true, dutyMode: 'periods', dutyPeriods: '5, 6', dutyReason: 'Board Practical Duty' },
-        { id: '103', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-18', period: 'Full Day', className: '11', section: 'C', subject: 'English Core', topic: '—', homework: '—', onDuty: true, dutyMode: 'fullday', dutyReason: 'DIET Panchkula Meeting' }
+        { id: '101', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-16', period: '1', className: '11', section: 'C', subject: 'English Core', topic: 'The Adventure — Reading & Summary', homework: 'Answer Q1–Q4', onDuty: false, casualLeave: false },
+        { id: '102', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-17', period: 'Full Day', className: '12', section: 'A', subject: 'English Core', topic: '', homework: '', onDuty: true, dutyMode: 'fullday', dutyReason: 'DIET Panchkula Workshop', casualLeave: false },
+        { id: '103', school: 'GMSSSS POLICE LINE, AMBALA CITY', teacher: 'DR. DEEPAK PRASAD VERMA', session: '2026-27', date: '2026-12-18', period: 'Full Day', className: '11', section: 'C', subject: 'English Core', topic: '', homework: '', onDuty: false, casualLeave: true, clDuration: 'full_day', clReason: 'Personal Work' }
       ];
       const existingIds = new Set(entries.map(e => e.id));
       sample.forEach(s => { if (!existingIds.has(s.id)) entries.push(s); });
@@ -660,16 +768,17 @@
 
     function exportExcel() {
       const rows = entries.map(e => ({
+        'Entry ID': e.id,
         Date: e.date,
         Teacher: e.teacher,
         Session: e.session,
-        Period: e.period,
-        Class: e.className,
-        Section: getEntrySection(e),
-        Subject: e.subject,
-        'Topic Taught': e.topic || '',
-        'Home Work': e.homework || '',
-        'Duty Status / Notes': formatDutyText(e)
+        Period: isFullDayDutyOrLeave(e) ? 'Full Day' : e.period,
+        Class: isFullDayDutyOrLeave(e) ? '-' : e.className,
+        Section: isFullDayDutyOrLeave(e) ? '-' : getEntrySection(e),
+        Subject: isFullDayDutyOrLeave(e) ? '-' : e.subject,
+        'Topic Taught': isFullDayDutyOrLeave(e) ? '-' : (e.topic || ''),
+        'Home Work': isFullDayDutyOrLeave(e) ? '-' : (e.homework || ''),
+        'Duty / Leave Status': formatStatusText(e)
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -687,8 +796,11 @@
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws);
         rows.forEach((r, idx) => {
+          const status = String(r['Duty / Leave Status'] || r['Duty Status / Notes'] || '');
+          const isCl = status.toLowerCase().includes('casual leave');
+          const isDuty = !isCl && status.toLowerCase().includes('on duty');
           entries.push({
-            id: String(Date.now() + idx),
+            id: String(r['Entry ID'] || (Date.now() + idx)),
             school: document.getElementById('schoolName').value.trim(),
             teacher: r.Teacher || document.getElementById('teacherName').value.trim(),
             session: r.Session || document.getElementById('sessionName').value.trim(),
@@ -699,9 +811,12 @@
             subject: String(r.Subject || 'English Core'),
             topic: String(r['Topic Taught'] || ''),
             homework: String(r['Home Work'] || ''),
-            onDuty: String(r['Duty Status / Notes'] || '').toLowerCase().includes('on duty'),
-            dutyMode: String(r['Duty Status / Notes'] || '').toLowerCase().includes('whole day') ? 'fullday' : 'periods',
-            dutyReason: String(r['Duty Status / Notes'] || '')
+            onDuty: isDuty,
+            dutyMode: status.toLowerCase().includes('whole day') ? 'fullday' : 'periods',
+            dutyReason: isDuty ? status : '',
+            casualLeave: isCl,
+            clDuration: status.toLowerCase().includes('one-third') ? 'one_third' : (status.toLowerCase().includes('half day') ? 'half_day' : 'full_day'),
+            clReason: isCl ? status : ''
           });
         });
         persistEntries();
@@ -718,36 +833,18 @@
       document.getElementById('syncStatus').textContent = 'Web App URL saved.';
     }
 
-    async function syncToGoogleSheets() {
+    async function syncAllToGoogleSheets() {
       const url = document.getElementById('gasUrl').value.trim();
       if (!url) return alert('Please enter your Google Apps Script Web App URL first.');
       const status = document.getElementById('syncStatus');
-      status.textContent = 'Syncing...';
-      try {
-        const payload = {
-          entries: entries.map(e => ({
-            date: e.date,
-            teacher: e.teacher,
-            session: e.session,
-            period: e.period,
-            class: e.className,
-            section: getEntrySection(e),
-            subject: e.subject,
-            topic: e.topic,
-            homework: e.homework,
-            duty: formatDutyText(e)
-          }))
-        };
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        status.textContent = `Sent ${entries.length} entries to Google Sheets.`;
-      } catch (err) {
-        status.textContent = 'Sync failed: ' + err.message;
-      }
+      status.textContent = 'Mirror syncing...';
+      const ok = await postToGas({
+        action: 'syncAll',
+        entries: entries.map(toSheetEntry)
+      });
+      status.textContent = ok
+        ? `Mirror synced ${entries.length} entries to Google Sheets.`
+        : 'Sync failed.';
     }
 
     function toggleReportRangeInputs() {
@@ -797,25 +894,30 @@
       for (let i = 0; i < dates.length; i += 2) {
         const pair = dates.slice(i, i + 2);
         const cardsHtml = pair.map(d => {
-          const rowsHtml = grouped[d]
-            .sort((a, b) => String(a.period).localeCompare(String(b.period)))
-            .map(item => `
+          const dayItems = grouped[d].sort((a, b) => String(a.period).localeCompare(String(b.period)));
+          const fullDayItem = dayItems.find(isFullDayDutyOrLeave);
+
+          let bodyHtml = '';
+          if (fullDayItem) {
+            const label = formatStatusText(fullDayItem).toUpperCase();
+            bodyHtml = `
+              <div class="border border-slate-400 bg-slate-50 rounded p-4 text-center text-sm font-bold tracking-wide text-slate-800">
+                ${label}
+              </div>
+            `;
+          } else {
+            const rowsHtml = dayItems.map(item => `
               <tr>
                 <td class="border border-slate-400 px-2 py-1">${item.period}</td>
                 <td class="border border-slate-400 px-2 py-1">${item.className}-${getEntrySection(item)}</td>
                 <td class="border border-slate-400 px-2 py-1">${item.subject}</td>
                 <td class="border border-slate-400 px-2 py-1">${item.topic || '-'}</td>
                 <td class="border border-slate-400 px-2 py-1">${item.homework || '-'}</td>
-                <td class="border border-slate-400 px-2 py-1">${formatDutyText(item)}</td>
+                <td class="border border-slate-400 px-2 py-1">${formatStatusText(item)}</td>
               </tr>
             `).join('');
 
-          return `
-            <div class="day-card">
-              <div class="flex justify-between items-center border-b border-slate-300 pb-1 mb-2 text-xs font-bold">
-                <span>Date: ${d}</span>
-                <span>Entries: ${grouped[d].length}</span>
-              </div>
+            bodyHtml = `
               <table class="w-full border-collapse text-xs">
                 <thead>
                   <tr class="bg-slate-100">
@@ -824,11 +926,21 @@
                     <th class="border border-slate-400 px-2 py-1 text-left">Subject</th>
                     <th class="border border-slate-400 px-2 py-1 text-left">Topic Taught</th>
                     <th class="border border-slate-400 px-2 py-1 text-left">Home Work</th>
-                    <th class="border border-slate-400 px-2 py-1 text-left">Duty Status</th>
+                    <th class="border border-slate-400 px-2 py-1 text-left">Duty / Leave Status</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
               </table>
+            `;
+          }
+
+          return `
+            <div class="day-card">
+              <div class="flex justify-between items-center border-b border-slate-300 pb-1 mb-2 text-xs font-bold">
+                <span>Date: ${d}</span>
+                <span>${fullDayItem ? 'Full Day Status' : 'Entries: ' + dayItems.length}</span>
+              </div>
+              ${bodyHtml}
             </div>
           `;
         }).join('');
